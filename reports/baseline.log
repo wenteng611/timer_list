@@ -1,0 +1,26 @@
+4fa2875f7bc0672fb96315ce8c0107e158e44e36
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+6.6.87.2-microsoft-standard-WSL2 x86_64
+   Compiling timer_list v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list)
+    Finished `release` profile [optimized] target(s) in 1.89s
+     Running unittests src/lib.rs (target/release/deps/timer_list-792bc0e5040352a7)
+
+running 2 tests
+test tests::test_timer_list_fn ... ok
+test tests::test_timer_list ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.01s
+
+   Doc-tests timer_list
+
+running 1 test
+test src/lib.rs - (line 13) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
