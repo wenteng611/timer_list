@@ -1,0 +1,91 @@
++ rustc -Vv
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
++ cargo fmt --all -- --check
++ cargo clippy --offline --all-targets -- -D warnings
+    Checking timer_list v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
++ cargo test --offline
+   Compiling timer_list v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.03s
+     Running unittests src/lib.rs (target/debug/deps/timer_list-ee7005c24371f941)
+
+running 3 tests
+test indexed::tests::sequence_never_wraps ... ok
+test tests::test_timer_list_fn ... ok
+test tests::test_timer_list ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.02s
+
+     Running tests/behavior.rs (target/debug/deps/behavior-19b5924e4a6f3b86)
+
+running 4 tests
+test equal_deadlines_and_boundaries ... ok
+test foreign_and_stale_handles ... ok
+test early_wake_releases_payload_and_timeout_runs_once ... ok
+test mixed_operations_match_linear_model ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests timer_list
+
+running 1 test
+test src/lib.rs - (line 13) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
++ cargo test --offline --release
+   Compiling timer_list v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list)
+    Finished `release` profile [optimized] target(s) in 4.16s
+     Running unittests src/lib.rs (target/release/deps/timer_list-792bc0e5040352a7)
+
+running 3 tests
+test indexed::tests::sequence_never_wraps ... ok
+test tests::test_timer_list_fn ... ok
+test tests::test_timer_list ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.02s
+
+     Running tests/behavior.rs (target/release/deps/behavior-ff27524c2f4858de)
+
+running 4 tests
+test equal_deadlines_and_boundaries ... ok
+test foreign_and_stale_handles ... ok
+test early_wake_releases_payload_and_timeout_runs_once ... ok
+test mixed_operations_match_linear_model ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests timer_list
+
+running 1 test
+test src/lib.rs - (line 13) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
++ cargo build --offline --release --target riscv64gc-unknown-none-elf
+    Finished `release` profile [optimized] target(s) in 0.11s
++ RUSTDOCFLAGS='-D warnings'
++ cargo doc --offline --no-deps
+ Documenting timer_list v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+   Generated /mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list/target/doc/timer_list/index.html
++ cargo run --offline --release --example wakeup
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running `target/release/examples/wakeup`
+0ms 甲、乙开始等待，超时时间均为 100ms
+30ms 甲收到数据，取消甲的超时事件
+100ms 乙等待超时，被唤醒
+队列已空，乙的旧凭证已失效
++ cargo run --offline --release --example residency
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running `target/release/examples/residency`
+到期前，延迟失效队列持有 1000 个任务引用，立即取消队列持有 1 个
+延迟失效跳过 999 个过期票据。两边各有 1 个有效超时，清空后均释放全部事件引用。
++ python3 reports/summary.py
++ diff -u reports/summary.csv -
