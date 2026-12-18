@@ -3,6 +3,11 @@
 
 extern crate alloc;
 
+#[cfg(target_has_atomic = "ptr")]
+mod indexed;
+#[cfg(target_has_atomic = "ptr")]
+pub use indexed::{IndexedTimerList, TimerId};
+
 use alloc::{boxed::Box, collections::BinaryHeap};
 use core::cmp::{Ord, Ordering, PartialOrd};
 use core::time::Duration;
