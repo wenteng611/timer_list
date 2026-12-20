@@ -8,11 +8,11 @@
 
 当一个等待中的任务提前得到数据，如何只删除这一次等待对应的超时事件？逐个取消的收益能否抵消注册、维护凭证和取出事件的开销？
 
-基线为 [timer_list 0.1.0](https://github.com/arceos-org/timer_list/tree/4fa2875f7bc0672fb96315ce8c0107e158e44e36)。原版 release 的 2 项单元测试和 1 项文档测试通过，见 [baseline.log](baseline.log)。运行环境为 WSL2 Ubuntu、Linux 6.6.87.2、x86_64、Rust 1.85.1。裸机程序编译目标为 riscv64gc-unknown-none-elf，运行于 QEMU 7.0.0 的单核 virt 机器。
+基线为 [timer_list 0.1.0](https://github.com/arceos-org/timer_list/tree/4fa2875f7bc0672fb96315ce8c0107e158e44e36)。原版 release 的 2 项单元测试和 1 项文档测试通过，见 [baseline.log](logs/baseline.log)。运行环境为 WSL2 Ubuntu、Linux 6.6.87.2、x86_64、Rust 1.85.1。裸机程序编译目标为 riscv64gc-unknown-none-elf，运行于 QEMU 7.0.0 的单核 virt 机器。
 
 ## 2. 源码分析
 
-[原版实现](../src/lib.rs) 的 TimerEventWrapper::cmp 反转截止时间比较，使 BinaryHeap 的堆顶保存最早事件。set 入堆，next_deadline 查看堆顶，expire_one 在截止时间不晚于 now 时弹出一个事件。调用者决定何时检查时间和执行 callback。相同截止时间没有先后保证。
+[原版实现](src/lib.rs) 的 TimerEventWrapper::cmp 反转截止时间比较，使 BinaryHeap 的堆顶保存最早事件。set 入堆，next_deadline 查看堆顶，expire_one 在截止时间不晚于 now 时弹出一个事件。调用者决定何时检查时间和执行 callback。相同截止时间没有先后保证。
 
 cancel 接收任意判断函数，因此即使已找出一个匹配项，也要检查余下事件是否也匹配。一次调用检查 n 个事件。若依次取消 k 个不同的单一事件，检查次数为 k(2n−k+1)/2。以 n=4096、k=410 为例，共检查 1,595,515 次。一次统一批处理是另一种工作负载。
 
@@ -20,7 +20,7 @@ cancel 接收任意判断函数，因此即使已找出一个匹配项，也要�
 
 ## 3. 设计与实现
 
-保留 TimerList 原有类型与行为。新增 [IndexedTimerList](../src/indexed.rs)，只在支持指针宽度原子操作的目标上启用。使用 alloc，无新增第三方依赖。调用方需保存 set 返回的 TimerId，并在提前唤醒时传给 cancel_by_id。
+保留 TimerList 原有类型与行为。新增 [IndexedTimerList](src/indexed.rs)，只在支持指针宽度原子操作的目标上启用。使用 alloc，无新增第三方依赖。调用方需保存 set 返回的 TimerId，并在提前唤醒时传给 cancel_by_id。
 
 - BTreeMap 的键是 (截止时间, 队列内递增序号)，按字典序比较。时间小的在前，时间相同则先注册的先出。序号不会回绕，try_set 在耗尽时交还事件，set 在同样情况下 panic。
 - 凭证保存完整键与队列身份。队列和凭证共享一个 Arc<()>，用 ptr_eq 比较分配地址。只要旧凭证仍存在，旧身份的分配就不会被重用。凭证不持有任务。此设计省去第二张反查表。
@@ -30,7 +30,7 @@ cancel 接收任意判断函数，因此即使已找出一个匹配项，也要�
 
 ## 4. 正确性验证
 
-[测试源码](../tests/behavior.rs) 与 [最终验证日志](final-check.log) 对应。debug 和 release 各通过 3 项单元测试、4 项集成测试、2 项文档测试。与 [12 月 18 日记录](verify.log) 相比，增加了一项凭证接口文档测试。新增的主机行为测试使用逻辑时间，避免依赖主机休眠精度。
+[测试源码](tests/behavior.rs) 与 [最终验证日志](logs/final-check.log) 对应。debug 和 release 各通过 3 项单元测试、4 项集成测试、2 项文档测试。与 [12 月 18 日记录](logs/verify.log) 相比，增加了一项凭证接口文档测试。新增的主机行为测试使用逻辑时间，避免依赖主机休眠精度。
 
 | 验证点 | 方法 |
 |---|---|
@@ -39,17 +39,17 @@ cancel 接收任意判断函数，因此即使已找出一个匹配项，也要�
 | 任务生命周期 | 提前取消后引用释放，取出后回调仅执行一次 |
 | 差分测试 | 4 个固定种子各 25000 步，数组逐项查找最小键，每步核对长度、最早时间及操作返回值，最后按序排空 |
 
-[wakeup](../examples/wakeup.rs) 模拟两个任务同时等待，甲在 30 ms 提前完成，乙在 100 ms 超时。[residency](../examples/residency.rs) 模拟同一任务连续等待 1000 次，前 999 次提前结束，第一笔超时尚未到期。延迟失效保留 1000 个事件引用，立即删除保留 1 个。排空后两者均只有 1 次有效超时。这里是同一任务的多个引用，并未创建 1000 个任务，也没有测量实际内核内存。
+[wakeup](examples/wakeup.rs) 模拟两个任务同时等待，甲在 30 ms 提前完成，乙在 100 ms 超时。[residency](examples/residency.rs) 模拟同一任务连续等待 1000 次，前 999 次提前结束，第一笔超时尚未到期。延迟失效保留 1000 个事件引用，立即删除保留 1 个。排空后两者均只有 1 次有效超时。这里是同一任务的多个引用，并未创建 1000 个任务，也没有测量实际内核内存。
 
 ### RISC-V 裸机验证
 
-[独立测试程序](../baremetal/src/main.rs) 在没有宿主标准库的条件下直接调用实验库，使用 `rdtime` 读取 QEMU 时钟。按 B、A、C 的顺序注册三个同一截止时间的事件，随后取消 A，并验证再次取消失败。在截止前 1 ns 的逻辑时刻调用取出接口应返回空。之后轮询时钟，依次取出 B 和 C，验证 B 的旧凭证失效且队列为空。脚本对照全部串口输出，并设置 10 秒超时，结果见 [qemu.log](qemu.log)。
+[独立测试程序](baremetal/src/main.rs) 在没有宿主标准库的条件下直接调用实验库，使用 `rdtime` 读取 QEMU 时钟。按 B、A、C 的顺序注册三个同一截止时间的事件，随后取消 A，并验证再次取消失败。在截止前 1 ns 的逻辑时刻调用取出接口应返回空。之后轮询时钟，依次取出 B 和 C，验证 B 的旧凭证失效且队列为空。脚本对照全部串口输出，并设置 10 秒超时，结果见 [qemu.log](logs/qemu.log)。
 
 该程序单独预留 64 KiB 堆，使用一次性分配器，仅适用于短时验证。它不回收内存，不能据此推断内核中的分配开销。此验证没有开启时钟中断，也未启动完整 ArceOS。
 
 ## 5. 性能实验
 
-[基准程序](../examples/compare.rs) 按固定公式生成截止时间，用固定种子洗牌决定提前唤醒顺序。两种队列注册 n 项、逐次取消 k 项、排空余项，核对剩余数量和编号之和。原版事件内带唯一编号，新版保存凭证数组。全程包括注册、取消、排空及释放，排除生成负载与最后校验，不执行真实调度。每组预热一次、交替顺序测七轮，各列独立取中位数。原始记录 [224 行](raw.csv)，完整 [16 组汇总](summary.csv)。下表单位为微秒，加速比为原版总时间除以新版总时间。
+[基准程序](examples/compare.rs) 按固定公式生成截止时间，用固定种子洗牌决定提前唤醒顺序。两种队列注册 n 项、逐次取消 k 项、排空余项，核对剩余数量和编号之和。原版事件内带唯一编号，新版保存凭证数组。全程包括注册、取消、排空及释放，排除生成负载与最后校验，不执行真实调度。每组预热一次、交替顺序测七轮，各列独立取中位数。原始记录 [224 行](benchmarks/raw.csv)，完整 [16 组汇总](benchmarks/summary.csv)。下表单位为微秒，加速比为原版总时间除以新版总时间。
 
 | n | k | 原版取消 | 新版取消 | 原版全程 | 新版全程 | 加速比 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ rustup target add riscv64gc-unknown-none-elf
 bash verify.sh
 bash baremetal/test.sh
 cargo run --release --offline --example compare > rerun.csv
-python3 reports/summary.py rerun.csv
+python3 benchmarks/summary.py rerun.csv
 ```
 
 verify.sh 检查格式、Clippy、两种构建模式测试、裸机编译、文档、两个场景和数据汇总。summary.py 默认从 raw.csv 计算中位数，也可指定复测文件。裸机脚本另需 qemu-system-riscv64 和 timeout。若编译器与 QEMU 分处两个环境，可在同一工作目录依次运行 `bash baremetal/test.sh build` 和 `bash baremetal/test.sh run`。本机 PowerShell 入口为 `.\run-local.ps1 verify` 和 `.\run-local.ps1 qemu`。
@@ -84,11 +84,11 @@ verify.sh 检查格式、Clippy、两种构建模式测试、裸机编译、文�
 | 接口实现 | `f7ffe74` | 两个队列可能同时分配序号 0，单凭截止时间和序号不足以区分队列。凭证增加队列身份，在删除前比较。 |
 | 行为验证 | `032972d` | 用无序数组代替另一棵树作为参照，逐步检查操作结果。 |
 | 性能与驻留 | `93490f3`、`2e4269d` | 小队列中取消加快未必抵消注册成本。分别统计取消和全程耗时，另用任务引用数观察延迟失效。 |
-| 裸机复验 | `f342152` | 12 月 20 日恢复使用 Ubuntu-20.04 的 QEMU。首次链接时找不到相对路径 baremetal/link.ld，见[报错摘录](link-error.log)。脚本改为从仓库根目录传入链接脚本绝对路径，执行成功。 |
+| 裸机复验 | `f342152` | 12 月 20 日恢复使用 Ubuntu-20.04 的 QEMU。首次链接时找不到相对路径 baremetal/link.ld，见[报错摘录](logs/link-error.log)。脚本改为从仓库根目录传入链接脚本绝对路径，执行成功。 |
 | 最终回归 | `331c242` | 加入凭证使用示例，重复主机测试与 QEMU 验证。 |
 
 ## 8. 工具使用与验证边界
 
-温腾提出任务并确认选题。Codex 生成了新增实现、测试、基准和报告，执行了构建、调试与验证。12 月 18 日的记录包括 Git 提交、基线与验证日志和原始测量数据。12 月 20 日使用[课程记录工具](https://github.com/LearningOS/rCore-Tutorial-Code-2026A/blob/f2eb7c2ba1d88ca67b4f9d737ebbfaaa8144e411/docs/course-recording.md)启用提交钩子，仓库保留了[操作事件](../.ai/events/)与[增量快照](../.ai/submissions/)。本版本未附桌面端会话正文，也缺少早期 IDE 操作日志，现有记录只覆盖部分开发过程。
+本实验使用 Codex 生成新增代码、测试及报告初稿，并运行验证。仓库保留了部分开发记录，未包含早期 IDE 日志及桌面端会话正文。
 
 本实验验证的是独立组件。未替换 ArceOS 实际调度路径，未验证跨 CPU 取消、并发竞争或硬件中断延迟。若接入每 CPU 队列，还需将取消请求送到原队列，并保留票据校验以处理已弹出但尚未执行的回调。

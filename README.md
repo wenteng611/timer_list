@@ -1,6 +1,6 @@
 # timer_list · ArceOS 定时事件的精确取消
 
-[实验报告](reports/lab6.md) · [核心实现](src/indexed.rs) · [差分测试](tests/behavior.rs) · [性能汇总](reports/summary.csv) · [RISC-V 运行日志](reports/qemu.log)
+[实验报告](REPORT.md) · [核心实现](src/indexed.rs) · [差分测试](tests/behavior.rs) · [性能汇总](benchmarks/summary.csv) · [RISC-V 运行日志](logs/qemu.log)
 
 本仓库基于 [arceos-org/timer_list](https://github.com/arceos-org/timer_list/tree/4fa2875f7bc0672fb96315ce8c0107e158e44e36)。原有 `TimerList` 仍可使用。新增的 `IndexedTimerList` 适用于需要逐个取消超时事件的场景，在注册时返回凭证，允许调用者直接删除仍在等待的事件。
 
@@ -26,7 +26,7 @@ bash verify.sh
 bash baremetal/test.sh
 ```
 
-完整结果见 [验证日志](reports/final-check.log)。以下为上游接口及使用示例。
+完整结果见 [验证日志](logs/final-check.log)。以下为上游接口及使用示例。
 
 ## 上游 timer_list
 

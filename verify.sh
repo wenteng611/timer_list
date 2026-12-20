@@ -11,4 +11,4 @@ cargo build --offline --release --target riscv64gc-unknown-none-elf
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --no-deps
 cargo run --offline --release --example wakeup
 cargo run --offline --release --example residency
-python3 reports/summary.py | diff -u reports/summary.csv -
+python3 benchmarks/summary.py | diff -u benchmarks/summary.csv -
