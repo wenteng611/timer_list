@@ -89,6 +89,6 @@ verify.sh 检查格式、Clippy、两种构建模式测试、裸机编译、文�
 
 ## 8. 工具使用与验证边界
 
-温腾提出任务并确认选题。Codex 生成了新增实现、测试、基准和报告，执行了构建、调试与验证。12 月 18 日未启用课程 IDE 记录，保留了当时的 Git 提交、会话及运行日志。12 月 20 日使用 [课程记录工具](https://github.com/LearningOS/rCore-Tutorial-Code-2026A/blob/f2eb7c2ba1d88ca67b4f9d737ebbfaaa8144e411/docs/course-recording.md) 启用提交钩子，通过适配器记录后续操作，并用官方归档脚本从原会话导出 messages 记录。此操作不能还原早期未采集的 IDE 事件。
+温腾提出任务并确认选题。Codex 生成了新增实现、测试、基准和报告，执行了构建、调试与验证。12 月 18 日的记录包括 Git 提交、基线与验证日志和原始测量数据。12 月 20 日使用[课程记录工具](https://github.com/LearningOS/rCore-Tutorial-Code-2026A/blob/f2eb7c2ba1d88ca67b4f9d737ebbfaaa8144e411/docs/course-recording.md)启用提交钩子，仓库保留了[操作事件](../.ai/events/)与[增量快照](../.ai/submissions/)。本版本未附桌面端会话正文，也缺少早期 IDE 操作日志，现有记录只覆盖部分开发过程。
 
 本实验验证的是独立组件。未替换 ArceOS 实际调度路径，未验证跨 CPU 取消、并发竞争或硬件中断延迟。若接入每 CPU 队列，还需将取消请求送到原队列，并保留票据校验以处理已弹出但尚未执行的回调。
