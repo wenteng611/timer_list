@@ -1,0 +1,1 @@
+{"schema":"course-log-v1","id":"0241e4a1-bfb6-4d54-9204-0e2a08962f29","timestamp":"2026-12-20T13:18:16.938Z","session":"","type":"ai_file_operation","actor":"ai","source":"ai-adapter","file":"baremetal/src/main.rs","tool":"Codex","operation":"create"}

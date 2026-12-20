@@ -1,0 +1,1 @@
+{"schema":"course-log-v1","id":"564e0e89-93a5-4074-a60f-dda56fe0c482","timestamp":"2026-12-20T13:18:18.053Z","session":"","type":"ai_command_result","actor":"ai","source":"ai-adapter","command":"bash baremetal/test.sh build && bash baremetal/test.sh run","exit_code":0,"tool":"Codex"}

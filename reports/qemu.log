@@ -1,0 +1,7 @@
+   Compiling timer-smoke v0.1.0 (/mnt/c/Users/Lenovo/Desktop/os综合实验/timer_list/baremetal)
+    Finished `release` profile [optimized] target(s) in 0.35s
+QEMU emulator version 7.0.0
+A canceled
+B
+C
+PASS timer_list riscv64

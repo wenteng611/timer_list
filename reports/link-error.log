@@ -1,0 +1,2 @@
+  = note: rust-lld: error: cannot find linker script baremetal/link.ld
+error: could not compile `timer-smoke` (bin "timer-smoke") due to 1 previous error

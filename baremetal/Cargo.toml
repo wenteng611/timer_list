@@ -1,0 +1,11 @@
+[package]
+name = "timer-smoke"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+timer_list = { path = ".." }
+
+[profile.release]
+panic = "abort"
