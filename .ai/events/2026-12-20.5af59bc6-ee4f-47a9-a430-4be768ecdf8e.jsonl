@@ -1,0 +1,1 @@
+{"schema":"course-log-v1","id":"5af59bc6-ee4f-47a9-a430-4be768ecdf8e","timestamp":"2026-12-20T13:20:42.429Z","session":"","type":"ai_command_result","actor":"ai","source":"ai-adapter","command":".\\run-local.ps1 qemu","exit_code":0,"tool":"Codex"}

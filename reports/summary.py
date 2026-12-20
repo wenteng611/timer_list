@@ -1,9 +1,11 @@
 import csv
+import sys
 from pathlib import Path
 from statistics import median
 
 folder = Path(__file__).resolve().parent
-with (folder / "raw.csv").open() as f:
+source = Path(sys.argv[1]) if len(sys.argv) > 1 else folder / "raw.csv"
+with source.open() as f:
     rows = list(csv.DictReader(f))
 assert len(rows) == 224
 print("n,pct,k,heap_cancel_us,indexed_cancel_us,heap_total_us,indexed_total_us,total_ratio")
