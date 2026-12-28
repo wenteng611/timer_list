@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="timer_list · ArceOS 定时事件的精确取消"><title>timer_list - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="timer_list" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (69d1f356e 2026-12-27)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate timer_list</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../timer_list/index.html">timer_<wbr>list</a><span class="version">0.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#timer_list--arceos-定时事件的精确取消" title="timer_list · ArceOS 定时事件的精确取消">timer_list · ArceOS 定时事件的精确取消</a><ul><li><a href="#验收入口" title="验收入口">验收入口</a></li><li><a href="#上游-timer_list" title="上游 timer_list">上游 timer_list</a></li></ul></li></ul><h3><a href="#structs">Crate Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>timer_<wbr>list</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/timer_list/lib.rs.html#1-211">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="timer_list--arceos-定时事件的精确取消"><a class="doc-anchor" href="#timer_list--arceos-%E5%AE%9A%E6%97%B6%E4%BA%8B%E4%BB%B6%E7%9A%84%E7%B2%BE%E7%A1%AE%E5%8F%96%E6%B6%88">§</a>timer_list · ArceOS 定时事件的精确取消</h2>
+<p><a href="REPORT.md">实验报告</a> · <a href="src/indexed.rs">核心实现</a> · <a href="tests/behavior.rs">差分测试</a> · <a href="benchmarks/summary.csv">性能汇总</a> · <a href="logs/qemu.log">RISC-V 运行日志</a></p>
+<p>本仓库基于 <a href="https://github.com/arceos-org/timer_list/tree/4fa2875f7bc0672fb96315ce8c0107e158e44e36">arceos-org/timer_list</a>。原有 <code>TimerList</code> 仍可使用。新增的 <code>IndexedTimerList</code> 适用于需要逐个取消超时事件的场景，在注册时返回凭证，允许调用者直接删除仍在等待的事件。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>timer_list::{IndexedTimerList, TimerEventFn, TimeValue};
+
+<span class="kw">let </span><span class="kw-2">mut </span>q = IndexedTimerList::new();
+<span class="kw">let </span>id = q.set(TimeValue::from_secs(<span class="number">1</span>), TimerEventFn::new(|<span class="kw">_</span>| <span class="macro">panic!</span>(<span class="string">"不应触发"</span>)));
+<span class="macro">assert!</span>(q.cancel_by_id(<span class="kw-2">&amp;</span>id));
+<span class="macro">assert!</span>(!q.cancel_by_id(<span class="kw-2">&amp;</span>id));
+<span class="macro">assert!</span>(q.is_empty());</code></pre></div><h3 id="验收入口"><a class="doc-anchor" href="#%E9%AA%8C%E6%94%B6%E5%85%A5%E5%8F%A3">§</a>验收入口</h3>
+<p>在仓库根目录运行。主机测试需要 Rust 和 C 链接器。完整验证另需 rustfmt、Clippy、Python 3、Bash、diff 及 RISC-V 编译目标。裸机验证另需 QEMU 和 timeout。</p>
+<div class="example-wrap"><pre class="language-bash"><code>cargo test --release --offline
+cargo run --release --offline --example wakeup
+rustup target add riscv64gc-unknown-none-elf
+bash verify.sh
+bash baremetal/test.sh</code></pre></div>
+<p>完整结果见 <a href="logs/final-check.log">验证日志</a>。以下为上游接口及使用示例。</p>
+<h3 id="上游-timer_list"><a class="doc-anchor" href="#%E4%B8%8A%E6%B8%B8-timer_list">§</a>上游 timer_list</h3>
+<p><a href="https://crates.io/crates/timer_list"><img src="https://img.shields.io/crates/v/timer_list" alt="Crates.io" /></a>
+<a href="https://docs.rs/timer_list"><img src="https://docs.rs/timer_list/badge.svg" alt="Docs.rs" /></a>
+<a href="https://github.com/arceos-org/timer_list/actions/workflows/ci.yml"><img src="https://github.com/arceos-org/timer_list/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a></p>
+<p>A list of timed events that will be triggered sequentially when the timer
+expires.</p>
+<h4 id="examples"><a class="doc-anchor" href="#examples">§</a>Examples</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>timer_list::{TimerEvent, TimerEventFn, TimerList};
+<span class="kw">use </span>std::time::{Duration, Instant};
+
+<span class="kw">let </span><span class="kw-2">mut </span>timer_list = TimerList::new();
+
+<span class="comment">// set a timer that will be triggered after 1 second
+</span><span class="kw">let </span>start_time = Instant::now();
+timer_list.set(Duration::from_secs(<span class="number">1</span>), TimerEventFn::new(|now| {
+    <span class="macro">println!</span>(<span class="string">"timer event after {:?}"</span>, now);
+}));
+
+<span class="kw">while </span>!timer_list.is_empty() {
+    <span class="comment">// check if there is any event that is expired
+    </span><span class="kw">let </span>now = Instant::now().duration_since(start_time);
+    <span class="kw">if let </span><span class="prelude-val">Some</span>((deadline, event)) = timer_list.expire_one(now) {
+        <span class="comment">// trigger the event, will print "timer event after 1.00s"
+        </span>event.callback(now);
+        <span class="kw">break</span>;
+    }
+    std::thread::sleep(Duration::from_millis(<span class="number">10</span>)); <span class="comment">// relax the CPU
+</span>}</code></pre></div></div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.IndexedTimerList.html" title="struct timer_list::IndexedTimerList">Indexed<wbr>Timer<wbr>List</a></dt><dd>支持精确取消的定时队列。同一时刻到期的事件按注册顺序取出。
+调用者负责传入单调时间、并发互斥和执行回调。</dd><dt><a class="struct" href="struct.TimerEventFn.html" title="struct timer_list::TimerEventFn">Timer<wbr>Event<wbr>Fn</a></dt><dd>A simple wrapper of a closure that implements the <a href="trait.TimerEvent.html" title="trait timer_list::TimerEvent"><code>TimerEvent</code></a> trait.</dd><dt><a class="struct" href="struct.TimerId.html" title="struct timer_list::TimerId">TimerId</a></dt><dd>定时事件的取消凭证。可以复制给多个等待者，但只有第一次取消会成功。
+凭证不持有事件本身，队列销毁后凭证仍可安全丢弃。</dd><dt><a class="struct" href="struct.TimerList.html" title="struct timer_list::TimerList">Timer<wbr>List</a></dt><dd>A list of timed events.</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.TimerEvent.html" title="trait timer_list::TimerEvent">Timer<wbr>Event</a></dt><dd>A trait that all timed events must implement.</dd></dl><h2 id="types" class="section-header">Type Aliases<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.TimeValue.html" title="type timer_list::TimeValue">Time<wbr>Value</a></dt><dd>The type of the time value.</dd></dl></section></div></main></body></html>
